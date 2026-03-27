@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Architectural AI - Studio Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,700;1,400&amp;family=Manrope:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed-variant": "#665a4a",
+              "secondary-dim": "#5d5142",
+              "tertiary-container": "#f9a886",
+              "surface-container-high": "#eae8e1",
+              "on-tertiary": "#fff7f5",
+              "on-primary-fixed": "#3f3f3f",
+              "surface-tint": "#5f5e5e",
+              "surface-dim": "#dbdad1",
+              "primary-fixed": "#e4e2e1",
+              "primary-container": "#e4e2e1",
+              "on-surface": "#32332d",
+              "surface": "#fcf9f5",
+              "secondary": "#6a5d4d",
+              "secondary-fixed": "#f1e0cc",
+              "error": "#9e422c",
+              "surface-variant": "#e4e3da",
+              "on-secondary-fixed": "#483e2f",
+              "secondary-fixed-dim": "#e3d2be",
+              "error-dim": "#5c1202",
+              "inverse-primary": "#ffffff",
+              "on-secondary-container": "#5c5041",
+              "on-error": "#fff7f6",
+              "on-tertiary-fixed": "#421501",
+              "secondary-container": "#f1e0cc",
+              "tertiary-dim": "#7f4328",
+              "outline-variant": "#b3b2ab",
+              "on-error-container": "#742410",
+              "error-container": "#fe8b70",
+              "on-background": "#32332d",
+              "background": "#fcf9f5",
+              "primary-fixed-dim": "#d6d4d3",
+              "on-surface-variant": "#5f5f59",
+              "surface-container": "#f0eee8",
+              "on-tertiary-container": "#5e2911",
+              "surface-container-highest": "#e4e3da",
+              "surface-bright": "#fcf9f5",
+              "surface-container-low": "#f6f3ee",
+              "outline": "#7b7b74",
+              "primary-dim": "#535252",
+              "inverse-on-surface": "#9e9d99",
+              "on-secondary": "#fff8f2",
+              "on-primary-container": "#525151",
+              "primary": "#5f5e5e",
+              "tertiary-fixed": "#f9a886"
+            },
+            fontFamily: {
+              "headline": ["Newsreader", "serif"],
+              "body": ["Manrope", "sans-serif"],
+              "label": ["Manrope", "sans-serif"]
+            },
+            borderRadius: {
+              "DEFAULT": "1rem", 
+              "lg": "2rem", 
+              "xl": "3rem", 
+              "2xl": "4rem",
+              "full": "9999px"
+            },
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            font-size: 20px;
+        }
+        .drafting-grid {
+            background-image: radial-gradient(#d1d0c8 0.75px, transparent 0.75px);
+            background-size: 40px 40px;
+        }
+        .editorial-shadow {
+            box-shadow: 0 10px 50px -12px rgba(50, 51, 45, 0.06);
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+        .board-layer {
+            transition: transform 0.4s cubic-bezier(0.2, 0, 0, 1);
+        }
+        .board-layer:hover {
+            transform: translateY(-4px) scale(1.01);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface selection:bg-primary-fixed selection:text-on-primary-fixed overflow-hidden">
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-surface/80 backdrop-blur-md">
+<div class="flex justify-between items-center w-full px-12 py-6">
+<div class="text-2xl font-bold tracking-tighter text-on-surface">Architectural AI</div>
+<nav class="flex gap-12 font-headline italic tracking-tight text-primary">
+<a class="text-on-surface border-b border-on-surface pb-1" href="#">Projects</a>
+<a class="text-outline hover:text-on-surface transition-colors duration-300" href="#">Studio</a>
+<a class="text-outline hover:text-on-surface transition-colors duration-300" href="#">Archive</a>
+</nav>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-2xl">account_circle</span>
+</div>
+</div>
+</header>
+<!-- Tool Rail (Left) -->
+<aside class="fixed left-6 top-1/2 -translate-y-1/2 flex flex-col items-center py-6 z-40 bg-surface-container-low/50 w-16 rounded-full border border-surface-container shadow-sm">
+<div class="mb-8 opacity-40">
+<span class="material-symbols-outlined text-sm">architecture</span>
+</div>
+<nav class="flex flex-col gap-6">
+<button class="w-10 h-10 rounded-full flex items-center justify-center bg-primary text-white shadow-lg">
+<span class="material-symbols-outlined">edit_square</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined">brush</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined">straighten</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-outline hover:text-primary transition-colors">
+<span class="material-symbols-outlined">layers</span>
+</button>
+</nav>
+<button class="mt-8 w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-outline hover:bg-primary hover:text-white transition-all">
+<span class="material-symbols-outlined text-xs">add</span>
+</button>
+</aside>
+<main class="flex h-screen w-full relative">
+<!-- Pin-up Board (Primary Field) -->
+<section class="w-full lg:w-[calc(100%-380px)] h-full overflow-y-auto drafting-grid pt-32 pb-40 px-24 relative">
+<!-- Page Title Section -->
+<div class="mb-24 max-w-3xl">
+<p class="text-[10px] uppercase tracking-[0.3em] font-bold text-outline-variant mb-4">Project Workspace / V-01</p>
+<h1 class="text-8xl font-headline font-normal leading-[0.9] tracking-tighter text-on-surface">
+                Project Alpha:<br/>
+<span class="italic text-primary">Desert Pavilion</span>
+</h1>
+</div>
+<!-- Loose Layered Boards -->
+<div class="relative min-h-[1200px]">
+<!-- Brief Board (Top Leftish) -->
+<article class="board-layer absolute top-0 left-0 w-full max-w-xl bg-white rounded-xl p-12 editorial-shadow border border-surface-container z-10">
+<div class="flex items-center gap-3 mb-8 opacity-40">
+<span class="material-symbols-outlined text-sm">subject</span>
+<span class="text-[10px] uppercase tracking-widest font-bold">Architectural Brief</span>
+</div>
+<h2 class="font-headline text-4xl mb-8 leading-tight">Harmonizing with the Arid Horizon</h2>
+<p class="text-on-surface-variant leading-relaxed mb-10 font-body text-xl">
+                    The objective is to create a structure that breathes with the desert winds. Using locally sourced sandstone and a modular steel lattice, the pavilion must provide thermal mass for the nights and passive cooling for the midday sun.
+                </p>
+<div class="flex gap-3">
+<span class="bg-surface-container-low px-5 py-2 rounded-full text-[11px] font-bold tracking-wider uppercase border border-surface-container">Passive Solar</span>
+<span class="bg-surface-container-low px-5 py-2 rounded-full text-[11px] font-bold tracking-wider uppercase border border-surface-container">Sandstone</span>
+</div>
+</article>
+<!-- Studio Context Board (Top Rightish) -->
+<aside class="board-layer absolute top-12 left-[62%] w-72 bg-surface-container-low rounded-xl p-8 border border-surface-container z-0">
+<div class="space-y-8">
+<div>
+<span class="text-[10px] uppercase tracking-widest font-bold opacity-40 mb-3 block">Current Status</span>
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-tertiary"></div>
+<span class="font-headline italic text-xl">In Development</span>
+</div>
+</div>
+<div>
+<span class="text-[10px] uppercase tracking-widest font-bold opacity-40 mb-3 block">Key Contacts</span>
+<div class="flex -space-x-2">
+<div class="w-8 h-8 rounded-full bg-secondary-container border-2 border-surface-container-low flex items-center justify-center text-[10px] font-bold">AL</div>
+<div class="w-8 h-8 rounded-full bg-primary-container border-2 border-surface-container-low flex items-center justify-center text-[10px] font-bold">AI</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Reference Board (Center Left) -->
+<div class="board-layer absolute top-[480px] left-[5%] w-full max-w-2xl bg-surface-container-low/30 p-4 rounded-xl border border-surface-container/40">
+<div class="flex items-center gap-3 mb-4 opacity-40 pl-2">
+<span class="material-symbols-outlined text-sm">collections</span>
+<span class="text-[10px] uppercase tracking-widest font-bold">Visual References</span>
+</div>
+<div class="grid grid-cols-2 gap-4 h-[400px]">
+<div class="rounded-lg overflow-hidden editorial-shadow h-full">
+<img alt="Desert" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKhMEtjleWdmuGAnNb6hR3Prb0jXGLYaVdyppq74Nl0eR3CEMP5PwzDV8pc2KCyl2QwWFy_3GHCWKGsfVtUyO2rkQ6T7C9GEc49DcJROmxbL06H9Ts_y82d7yQ49cFj6ksxCp8w85TJMUn3UbPKpcNhp-KzvnKk6myFTnOh6-aFWFXeTwS7qLFWwW4FhfuJlRR3deYQnW6jzMNW1xldZM-yO5g38lZV-tlmHpl7RKxZcFaEQwqcXPP6-11_AWlf-9KnDbjrLDCURMk"/>
+</div>
+<div class="grid grid-rows-2 gap-4 h-full">
+<div class="rounded-lg overflow-hidden editorial-shadow">
+<img alt="Material" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJc9KJkNUU0WC0GyLDLcZYZIpvhavr2GmxyEtsKLDVAPe-wU2U6U_5Hiq9K76RwT7j4WNBZb9NPkgDqeFvAuYb20DSw0GsMxBf4r0n_kC5AqE2-KtvLGPqsS74IGr0h3WpjjWwgiPr-kSg0B8ED4b_Z6mvssBkN6x4F5Lwdzl7dlfnADQhkjVMUsecXT_XLvOVX8qht-qYIxpxzuoHMM2Vht_FlpolbvAxIdtMDiZCGIK1xPxAOn3Ei8wmiXzvj8pD4J5iCJ4kfGVr"/>
+</div>
+<div class="rounded-lg overflow-hidden editorial-shadow">
+<img alt="Drawing" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8-iILQcUfXmDJjmmTy0zUlEvAF4_esI2u1MX8l1hIR7xLhl4HPwCeC07WKXMpo6XmcTLKzpAEFWQ5_ixE7iS1WlwCCezz9riVoakiDKxpNlgOOQEFQOZ3fws-jW33nceBs2rKXPNAoLEy6xRAy4HND_dBv84WnGhsL9MXd9PgPopleVqlo4rz51e26uIkjQeCbdJr7oCUOLKOMCedk1qQ9mcBbB3pX0t64ysj-zg3CW-XycNlNu-plhnjAbQBvJTppDCPzjHtIYri"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Sketch Board (Center Right / Hero) -->
+<div class="board-layer absolute top-[580px] left-[45%] w-full max-w-2xl bg-white rounded-xl p-3 editorial-shadow border border-surface-container z-20">
+<div class="aspect-video bg-surface-container-low rounded-lg overflow-hidden relative">
+<img alt="AI Sketch" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAS2ukR0fJF2-l1X-GdNLhh10H8NB6_xPWfAjG3T63ZlAcknCkwehPnIW1_F8f7sOpWEb_Lt99cq0QmBAgC4bjt4cz9Su_HpPr77yzZ2PdRfFKEG636LUC00U7O6hifJtbjCtauqgR68exhm-Yj93f3rZjxprjK9WEke9mgm4wT85tRnuUaCmm16g9RixokUrHPWTrDfShRBfCzCUYnwm3iPpw5t8_WBKh5SKD7wu1LwkcGvwExTqq7wgJPrs3zvMJzGAxpR4wHJHuU"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+<div class="absolute top-6 right-6">
+<span class="bg-white/90 backdrop-blur-md px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">Draft Suggestion</span>
+</div>
+</div>
+<div class="p-8">
+<h3 class="font-headline text-2xl mb-3">Fluid Convergence Layout</h3>
+<p class="text-on-surface-variant italic font-body text-sm leading-relaxed opacity-80">
+                        "The sweeping roof line mimics the natural curvature of the surrounding dunes, creating a seamless transition from the built environment to the natural world."
+                    </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Discussion Desk (Right) -->
+<aside class="hidden lg:flex flex-col w-[380px] h-[calc(100vh-4rem)] my-8 mr-8 glass-panel rounded-2xl border border-surface-container editorial-shadow z-50 fixed right-0 top-0">
+<!-- Header -->
+<div class="p-10 pb-6">
+<div class="flex items-center justify-between mb-2">
+<h4 class="font-headline text-3xl italic">Consultation</h4>
+<button class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined opacity-30">more_horiz</span>
+</button>
+</div>
+<p class="text-[10px] uppercase tracking-[0.2em] font-bold opacity-40">AI Design Partner Active</p>
+</div>
+<!-- Scrollable Conversation Area -->
+<div class="flex-1 overflow-y-auto px-10 space-y-8 py-4">
+<!-- AI Message -->
+<div class="space-y-3">
+<div class="flex items-center gap-2">
+<span class="text-[9px] uppercase tracking-widest font-bold text-primary">AI Partner</span>
+</div>
+<div class="bg-primary text-white p-6 rounded-2xl rounded-tl-none text-sm leading-relaxed shadow-sm">
+                    I've analyzed the terrain data for the Desert Pavilion. The southwest corner experiences the highest wind load. I suggest reinforcing the lattice structure in that quadrant.
+                </div>
+</div>
+<!-- File Attachment -->
+<div class="bg-white/50 border border-surface-container p-4 rounded-xl flex items-center gap-4 hover:bg-white transition-all cursor-pointer group">
+<div class="w-12 h-12 bg-surface-container rounded-lg flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+<span class="material-symbols-outlined">architecture</span>
+</div>
+<div class="flex-1 overflow-hidden">
+<p class="text-xs font-bold truncate">terrain_model_v4.obj</p>
+<p class="text-[10px] opacity-40">34.2 MB • 3D Mesh</p>
+</div>
+<span class="material-symbols-outlined opacity-20 group-hover:opacity-100 transition-opacity">download</span>
+</div>
+<!-- User Message -->
+<div class="space-y-3 flex flex-col items-end">
+<div class="bg-surface-container-high/60 p-6 rounded-2xl rounded-tr-none text-sm leading-relaxed text-on-surface max-w-[90%] border border-surface-container/50">
+                    Agreed. Let's see how that reinforcement impacts the interior lighting during the golden hour.
+                </div>
+<span class="text-[9px] uppercase tracking-widest font-bold opacity-30">You • 2m ago</span>
+</div>
+<!-- Contextual Tip -->
+<div class="bg-secondary-container/20 border border-secondary-fixed-dim/30 p-6 rounded-2xl space-y-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-sm">lightbulb</span>
+<span class="text-[9px] uppercase tracking-widest font-bold text-secondary">Aesthetic Drift</span>
+</div>
+<p class="text-xs text-on-secondary-container/80 leading-relaxed italic">
+                    "Consider reducing the opacity of the southern clerestory windows to emphasize shadow play."
+                </p>
+</div>
+</div>
+<!-- Input Composer -->
+<div class="p-10 pt-6">
+<div class="relative group">
+<input class="w-full bg-surface-container-low/80 border-none rounded-2xl py-5 px-6 pr-14 text-sm focus:ring-2 ring-primary/10 transition-all placeholder:text-outline/50 font-medium" placeholder="Message studio..." type="text"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-primary text-white rounded-xl flex items-center justify-center shadow-md hover:scale-105 active:scale-95 transition-all">
+<span class="material-symbols-outlined text-sm">arrow_upward</span>
+</button>
+</div>
+<div class="flex justify-center gap-8 mt-6 opacity-30">
+<button class="material-symbols-outlined text-sm hover:opacity-100 transition-opacity">attach_file</button>
+<button class="material-symbols-outlined text-sm hover:opacity-100 transition-opacity">mic</button>
+<button class="material-symbols-outlined text-sm hover:opacity-100 transition-opacity">image_search</button>
+</div>
+</div>
+</aside>
+</main>
+<!-- Bottom Tool Mode Bar -->
+<nav class="fixed bottom-10 left-1/2 -translate-x-1/2 z-50 flex justify-center">
+<div class="bg-white/90 backdrop-blur-xl rounded-full shadow-2xl border border-surface-container flex items-center p-2">
+<button class="flex items-center gap-2 bg-primary text-white rounded-full px-8 py-3.5 transition-all hover:shadow-lg">
+<span class="material-symbols-outlined">dashboard_customize</span>
+<span class="font-bold text-[11px] uppercase tracking-widest">Layout</span>
+</button>
+<button class="flex items-center gap-2 text-primary px-8 py-3.5 hover:bg-surface-container-low rounded-full transition-all">
+<span class="material-symbols-outlined">edit_note</span>
+<span class="font-bold text-[11px] uppercase tracking-widest">Annotate</span>
+</button>
+<button class="flex items-center gap-2 text-primary px-8 py-3.5 hover:bg-surface-container-low rounded-full transition-all">
+<span class="material-symbols-outlined">present_to_all</span>
+<span class="font-bold text-[11px] uppercase tracking-widest">Present</span>
+</button>
+</div>
+</nav>
+</body></html>
