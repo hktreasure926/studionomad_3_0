@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 type BriefBoardProps = {
   title: string;
   summary: string;
@@ -5,6 +7,7 @@ type BriefBoardProps = {
   isActive: boolean;
   onActivate: () => void;
   onFocus: () => void;
+  style?: CSSProperties;
 };
 
 export default function BriefBoard({
@@ -13,12 +16,14 @@ export default function BriefBoard({
   keywords,
   isActive,
   onActivate,
-  onFocus
+  onFocus,
+  style
 }: BriefBoardProps) {
   return (
     <article
       className={`boardCard briefBoard ${isActive ? "boardCardActive" : ""}`}
       onClick={onActivate}
+      style={style}
     >
       <div className="boardMeta">Architectural Brief</div>
       <button type="button" className="boardFocusButton" onClick={(event) => {

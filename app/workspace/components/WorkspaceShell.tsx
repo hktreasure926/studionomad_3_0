@@ -13,6 +13,7 @@ export default function WorkspaceShell() {
   const {
     workspace,
     brief,
+    analysis,
     currentProfile,
     profileState,
     workspaceUi,
@@ -22,12 +23,16 @@ export default function WorkspaceShell() {
     toolJobState,
     linkedMessageCount,
     presentationView,
+    boardInstances,
+    focusedBoard,
     scopedMessages,
     scopedAttachments,
     quickActions,
     followUpActions,
+    retrievalContext,
     draftMessage,
     activateBoard,
+    activateCustomBoard,
     selectTool,
     changeMode,
     selectDirection,
@@ -35,11 +40,17 @@ export default function WorkspaceShell() {
     setDraftMessage,
     sendMessage,
     uploadAttachment,
+    addCustomBoard,
     selectProfile,
     toggleDrawer,
     closeDrawer,
     focusBoard,
-    closeFocusView
+    closeFocusView,
+    toggleAddBoardMenu,
+    zoomIn,
+    zoomOut,
+    resetView,
+    panBoardField
   } = useWorkspaceController();
 
   return (
@@ -49,7 +60,13 @@ export default function WorkspaceShell() {
         onToggleDrawer={toggleDrawer}
         isDrawerOpen={workspaceUi.drawerOpen}
       />
-      <ToolRail selectedTool={workspaceUi.toolRailSelection} onSelectTool={selectTool} />
+      <ToolRail
+        selectedTool={workspaceUi.toolRailSelection}
+        onSelectTool={selectTool}
+        showAddBoardMenu={workspaceUi.showAddBoardMenu}
+        onToggleAddBoardMenu={toggleAddBoardMenu}
+        onAddBoard={addCustomBoard}
+      />
       <PinupBoard
         projectCode={workspace.projectCode}
         projectName={workspace.projectName}
@@ -59,16 +76,24 @@ export default function WorkspaceShell() {
         briefTitle={`${brief.projectType} / ${brief.location}`}
         briefSummary={projectState.brief?.summary ?? ""}
         briefKeywords={projectState.brief?.keywords ?? []}
-        profile={currentProfile}
+        analysis={analysis}
         references={projectState.references}
         directions={projectState.directions}
+        customBoards={projectState.customBoards}
+        boardInstances={boardInstances}
         selectedDirectionId={selectedDirection?.id ?? null}
         activeBoard={workspaceUi.activeBoard}
         isPresentationMode={workspaceUi.toolRailSelection === "present"}
         presentationSummary={presentationView.summary}
+        viewport={workspaceUi.viewport}
         onActivateBoard={activateBoard}
+        onActivateCustomBoard={activateCustomBoard}
         onSelectDirection={selectDirection}
         onFocusBoard={focusBoard}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
+        onResetView={resetView}
+        onPanViewport={panBoardField}
       />
       <Drawer
         isOpen={workspaceUi.drawerOpen}
@@ -94,7 +119,7 @@ export default function WorkspaceShell() {
         toolStatusLabel={
           toolJobState.status === "error"
             ? toolJobState.error ?? "Tool failed."
-            : toolJobState.fallbackMessage ?? "Desk ready for board-linked discussion."
+            : toolJobState.fallbackMessage ?? `Desk ready for ${retrievalContext.activeBoard} board discussion.`
         }
         onDraftMessageChange={setDraftMessage}
         onSendMessage={sendMessage}
@@ -106,12 +131,13 @@ export default function WorkspaceShell() {
         onChangeMode={changeMode}
       />
       <BoardFocusView
-        focusedBoardId={workspaceUi.focusedBoardId}
+        focusedBoard={focusedBoard}
         activeBoard={workspaceUi.activeBoard}
         selectedDirection={selectedDirection}
-        profile={currentProfile}
+        analysis={analysis}
         briefSummary={projectState.brief?.summary ?? ""}
         referenceCount={projectState.references.length}
+        customBoards={projectState.customBoards}
         presentationSummary={presentationView.summary}
         onClose={closeFocusView}
       />

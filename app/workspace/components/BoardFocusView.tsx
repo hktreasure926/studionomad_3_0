@@ -1,29 +1,33 @@
-import type { DirectionCard, StudioProfile, WorkspaceBoardKey } from "../../../lib/types";
+import type { BoardInstance, CustomBoard, DirectionCard, ProjectAnalysis, WorkspaceBoardKey } from "../../../lib/types";
 
 type BoardFocusViewProps = {
-  focusedBoardId: string | null;
+  focusedBoard: BoardInstance | null;
   activeBoard: WorkspaceBoardKey;
   selectedDirection: DirectionCard | null;
-  profile: StudioProfile;
+  analysis: ProjectAnalysis;
   briefSummary: string;
   referenceCount: number;
+  customBoards: CustomBoard[];
   presentationSummary: string;
   onClose: () => void;
 };
 
 export default function BoardFocusView({
-  focusedBoardId,
+  focusedBoard,
   activeBoard,
   selectedDirection,
-  profile,
+  analysis,
   briefSummary,
   referenceCount,
+  customBoards,
   presentationSummary,
   onClose
 }: BoardFocusViewProps) {
-  if (!focusedBoardId) {
+  if (!focusedBoard) {
     return null;
   }
+
+  const customBoard = customBoards.find((board) => board.id === focusedBoard.id) ?? null;
 
   return (
     <div className="boardFocusOverlay" role="dialog" aria-modal="true">
@@ -31,7 +35,7 @@ export default function BoardFocusView({
         <div className="drawerHeader">
           <div>
             <p className="eyebrow">Board Focus</p>
-            <h3>{focusedBoardId} board</h3>
+            <h3>{focusedBoard.title}</h3>
           </div>
           <button type="button" className="ghostButton" onClick={onClose}>
             Close
@@ -40,36 +44,43 @@ export default function BoardFocusView({
         <p className="focusLead">
           Focus mode lets you review one board without losing the workspace context.
         </p>
-        {focusedBoardId === "brief" ? (
+        {focusedBoard.kind === "brief" ? (
           <div className="focusCard">
             <strong>Brief alignment</strong>
             <p>{briefSummary}</p>
           </div>
         ) : null}
-        {focusedBoardId === "profile" ? (
+        {focusedBoard.kind === "analysis" ? (
           <div className="focusCard">
-            <strong>{profile.name}</strong>
-            <p>{profile.summary}</p>
+            <strong>Analysis summary</strong>
+            <p>{analysis.summary}</p>
           </div>
         ) : null}
-        {focusedBoardId === "references" ? (
+        {focusedBoard.kind === "references" ? (
           <div className="focusCard">
             <strong>Reference board</strong>
             <p>{referenceCount} live references are currently shaping the direction comparisons.</p>
           </div>
         ) : null}
-        {focusedBoardId === "directions" ? (
+        {focusedBoard.kind === "directions" ? (
           <div className="focusCard">
             <strong>{selectedDirection?.title ?? "No direction selected yet"}</strong>
             <p>{selectedDirection?.statement ?? presentationSummary}</p>
           </div>
         ) : null}
-        {focusedBoardId !== "brief" &&
-        focusedBoardId !== "profile" &&
-        focusedBoardId !== "references" &&
-        focusedBoardId !== "directions" ? (
+        {customBoard ? (
           <div className="focusCard">
-            <strong>{focusedBoardId ?? activeBoard}</strong>
+            <strong>{customBoard.title}</strong>
+            <p>{customBoard.summary}</p>
+          </div>
+        ) : null}
+        {!customBoard &&
+        focusedBoard.kind !== "brief" &&
+        focusedBoard.kind !== "analysis" &&
+        focusedBoard.kind !== "references" &&
+        focusedBoard.kind !== "directions" ? (
+          <div className="focusCard">
+            <strong>{focusedBoard.title ?? activeBoard}</strong>
             <p>The current board is active and ready for closer review.</p>
           </div>
         ) : null}

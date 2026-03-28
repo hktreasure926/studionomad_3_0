@@ -10,22 +10,30 @@ import {
   useToolJobState,
   useWorkspaceUiState
 } from "../../../lib/state";
-import type { ToolRailSelection, WorkspaceBoardKey } from "../../../lib/types";
+import type { CustomBoardKind, ToolRailSelection, WorkspaceBoardKey } from "../../../lib/types";
 import {
+  createBoardInstances,
+  createCustomBoard,
+  defaultBoardLayouts,
   mapAttachment,
+  mapBriefToAnalysis,
   mapBriefToProjectBriefInput,
   mapDemoProfile,
   mapDirectionsToCards,
   mapDiscussionMessages,
   mapReferenceClustersToState,
-  mapReferencesToAssets
+  mapReferencesToAssets,
+  nextCustomBoardLayout
 } from "./workspace-model";
 import {
   canEnterPresentation,
   formatBoardTopic,
   getScopedDiscussionMessages,
   mapToolToBoard,
-  resolveQuickActionBoard
+  panViewport,
+  resetViewport,
+  resolveQuickActionBoard,
+  zoomViewport
 } from "./workspace-logic";
 
 export function useWorkspaceController() {
@@ -34,6 +42,7 @@ export function useWorkspaceController() {
   const [draftMessage, setDraftMessage] = useState("");
 
   const brief = useMemo(() => services.brief.loadBrief(), [services.brief]);
+  const analysis = useMemo(() => mapBriefToAnalysis(brief), [brief]);
   const referenceClusters = useMemo(
     () => mapReferenceClustersToState(services.reference.clusterReferences()),
     [services.reference]
@@ -64,9 +73,11 @@ export function useWorkspaceController() {
 
   const [workspaceUi, workspaceUiActions] = useWorkspaceUiState({
     activeMode: "working",
-    activeBoard: "directions",
-    drawerOpen: false,
-    toolRailSelection: workspace.activeMode === "present" ? "present" : workspace.activeMode
+    activeBoard: "brief",
+    drawerOpen: true,
+    toolRailSelection: workspace.activeMode === "present" ? "present" : "layout",
+    viewport: resetViewport(),
+    boardLayout: defaultBoardLayouts()
   });
   const [profileState, activeProfile, profileActions] = useProfileState({
     seedProfile: currentProfile,
@@ -79,27 +90,29 @@ export function useWorkspaceController() {
 
   const [projectState, selectedDirection, projectActions] = useProjectState({
     brief: mapBriefToProjectBriefInput(brief),
+    analysis,
     references: mapReferencesToAssets(services.reference.loadReferences()),
     referenceClusters,
     directions: directionCards,
     comparison: directionComparison,
     selectedDirectionId: workspace.presentation.selectedDirectionId,
-    presentationMode: "internal-review"
+    presentationMode: "internal-review",
+    customBoards: []
   });
 
   const [discussionState, linkedMessageCount, discussionActions] = useDiscussionState({
     messages: mapDiscussionMessages(discussionView.messages),
     activeTopic: {
-      id: "topic-directions",
-      title: discussionView.activeTopic,
-      boardId: "directions"
+      id: "topic-brief",
+      title: "Brief Board",
+      boardId: "brief"
     },
-    activeBoardId: "directions",
-    quickActions: discussionView.quickActions,
+    activeBoardId: "brief",
+    quickActions: services.discussion.getQuickActions("brief"),
     attachments: [attachment]
   });
 
-  const activeBoard = discussionState.activeBoardId ?? workspaceUi.activeBoard;
+  const activeBoard = (discussionState.activeBoardId ?? workspaceUi.activeBoard) as WorkspaceBoardKey;
   const scopedMessages = getScopedDiscussionMessages(discussionState.messages, activeBoard);
   const scopedAttachments = discussionState.attachments.filter((item) =>
     item.linkedBoardIds.includes(activeBoard)
@@ -109,6 +122,14 @@ export function useWorkspaceController() {
     activeBoard,
     selectedDirection?.title
   );
+  const boardInstances = createBoardInstances(workspaceUi.boardLayout, projectState.customBoards);
+  const focusedBoard =
+    boardInstances.find((board) => board.id === workspaceUi.focusedBoardId) ?? null;
+  const retrievalContext = services.retrieval.buildContext({
+    activeBoard,
+    selectedDirectionId: projectState.selectedDirectionId,
+    recentMessages: scopedMessages
+  });
 
   const presentationView =
     workspaceUi.toolRailSelection === "present"
@@ -124,6 +145,11 @@ export function useWorkspaceController() {
       boardId: board
     });
     discussionActions.setQuickActions(services.discussion.getQuickActions(board));
+  };
+
+  const activateCustomBoard = (boardId: string, linkedBoardId: WorkspaceBoardKey) => {
+    activateBoard(linkedBoardId);
+    workspaceUiActions.setFocusedBoardId(boardId);
   };
 
   const selectTool = (selection: ToolRailSelection) => {
@@ -172,64 +198,119 @@ export function useWorkspaceController() {
     );
   };
 
+  const addCustomBoard = (kind: CustomBoardKind, linkedBoardId: WorkspaceBoardKey = "directions") => {
+    const nextIndex = projectState.customBoards.length + 1;
+    const customBoard = createCustomBoard(kind, nextIndex, linkedBoardId, selectedDirection?.title);
+
+    projectActions.addCustomBoard(customBoard);
+    workspaceUiActions.setBoardLayout(customBoard.id, nextCustomBoardLayout(projectState.customBoards.length));
+    workspaceUiActions.setShowAddBoardMenu(false);
+    activateCustomBoard(customBoard.id, linkedBoardId);
+    discussionActions.addMessage(
+      "note",
+      `${customBoard.title} added and linked to the ${linkedBoardId} workflow.`,
+      { boardId: linkedBoardId, topicId: `topic-${linkedBoardId}` }
+    );
+  };
+
   const runQuickAction = (action: string) => {
     const board = resolveQuickActionBoard(action);
+    const freshRetrievalContext = services.retrieval.buildContext({
+      activeBoard: board,
+      selectedDirectionId: projectState.selectedDirectionId,
+      recentMessages: scopedMessages
+    });
 
     toolJobActions.startJob(action);
     activateBoard(board);
 
-    if (action === "Interpret brief") {
-      discussionActions.addMessage("assistant", services.brief.interpretBrief().summary, {
-        boardId: "brief",
-        topicId: "topic-brief"
-      });
-      toolJobActions.completeJob("Brief interpretation refreshed.");
+    if (action === "Summarize Brief") {
+      projectActions.setAnalysis(analysis);
+      discussionActions.addMessage(
+        "assistant",
+        `${analysis.summary} Key tensions: ${analysis.tensions.join(" / ")}.`,
+        { boardId: "analysis", topicId: "topic-analysis" }
+      );
+      toolJobActions.completeJob("Analysis board refreshed from the brief.");
       return;
     }
 
-    if (action === "Cluster references") {
-      discussionActions.addMessage("assistant", services.reference.labelClusterLogic().join(" / "), {
-        boardId: "references",
-        topicId: "topic-references"
-      });
-      toolJobActions.completeJob("Reference clusters re-labeled.");
+    if (action === "Cluster References") {
+      projectActions.setReferenceClusters(referenceClusters);
+      discussionActions.addMessage(
+        "assistant",
+        services.reference.labelClusterLogic().join(" / "),
+        { boardId: "references", topicId: "topic-references" }
+      );
+      toolJobActions.completeJob("Reference clusters refreshed.");
       return;
     }
 
-    if (action === "Compare options") {
-      discussionActions.addMessage("assistant", services.direction.compareDirections().summary, {
-        boardId: "directions",
-        topicId: "topic-directions"
-      });
+    if (action === "Frame 3 Directions") {
+      projectActions.setDirections(directionCards);
+      projectActions.setComparison(directionComparison);
+      discussionActions.addMessage(
+        "assistant",
+        services.direction.compareDirections().summary,
+        { boardId: "directions", topicId: "topic-directions" }
+      );
+      toolJobActions.completeJob("Three directions framed.");
+      return;
+    }
+
+    if (action === "Compare Options") {
+      discussionActions.addMessage(
+        "assistant",
+        services.direction.compareDirections().summary,
+        { boardId: "directions", topicId: "topic-directions" }
+      );
       toolJobActions.completeJob("Direction comparison updated.");
       return;
     }
 
-    if (!canEnterPresentation(projectState.selectedDirectionId)) {
+    if (action === "Make Client-Ready") {
+      if (!canEnterPresentation(projectState.selectedDirectionId)) {
+        discussionActions.addMessage(
+          "note",
+          "Choose a direction before preparing the client-ready board.",
+          { boardId: "directions", topicId: "topic-directions" }
+        );
+        toolJobActions.failJob(
+          "Client-ready mode requires a selected direction.",
+          "Select one direction before preparing the board."
+        );
+        return;
+      }
+
+      workspaceUiActions.setToolRailSelection("present");
+      workspaceUiActions.setActiveMode("presentation");
+      projectActions.setPresentationMode("client-ready");
       discussionActions.addMessage(
-        "note",
-        "Choose a direction before preparing the presentation board.",
+        "assistant",
+        services.presentation.buildClientPresentation(projectState.selectedDirectionId ?? undefined).summary,
         { boardId: "directions", topicId: "topic-directions" }
       );
-      toolJobActions.failJob(
-        "Presentation mode requires a selected direction.",
-        "Select one direction before preparing the board."
-      );
+      toolJobActions.completeJob("Client-ready direction view prepared.");
       return;
     }
 
-    const clientPresentation = services.presentation.buildClientPresentation(
-      projectState.selectedDirectionId ?? undefined
-    );
+    if (action === "Pull from Studio Profile") {
+      discussionActions.addMessage(
+        "assistant",
+        `Studio profile anchor: ${freshRetrievalContext.profileSummary}`,
+        { boardId: "analysis", topicId: "topic-analysis" }
+      );
+      toolJobActions.completeJob("Studio profile context pulled into the analysis.");
+      return;
+    }
 
-    workspaceUiActions.setToolRailSelection("present");
-    workspaceUiActions.setActiveMode("presentation");
-    projectActions.setPresentationMode("client-ready");
-    discussionActions.addMessage("assistant", clientPresentation.summary, {
-      boardId: "directions",
-      topicId: "topic-directions"
-    });
-    toolJobActions.completeJob("Presentation board prepared.");
+    addCustomBoard("custom-note", "directions");
+    discussionActions.addMessage(
+      "assistant",
+      "Created a mood direction board linked to the active direction thread.",
+      { boardId: "directions", topicId: "topic-directions" }
+    );
+    toolJobActions.completeJob("Mood direction board created.");
   };
 
   const sendMessage = () => {
@@ -239,11 +320,6 @@ export function useWorkspaceController() {
       return;
     }
 
-    toolJobActions.startJob(`desk:${activeBoard}`);
-    discussionActions.addMessage("user", trimmed, {
-      boardId: activeBoard,
-      topicId: discussionState.activeTopic?.id ?? `topic-${activeBoard}`
-    });
     const toolRun = services.tool.runTool("desk", {
       boardId: activeBoard,
       prompt: trimmed,
@@ -254,18 +330,20 @@ export function useWorkspaceController() {
       boardId: activeBoard,
       activeTopic: discussionState.activeTopic?.title ?? formatBoardTopic(activeBoard),
       userMessage: trimmed,
-      selectedDirectionTitle: selectedDirection?.title,
-      toolSummary: toolRun.summary,
+      selectedDirectionTitle: retrievalContext.selectedDirectionTitle ?? undefined,
+      toolSummary: `${toolRun.summary} Retrieval: ${retrievalContext.boardSummary}`,
       isPresentationMode: workspaceUi.toolRailSelection === "present"
     });
-    discussionActions.addMessage(
-      "assistant",
-      assistantReply.text,
-      {
-        boardId: activeBoard,
-        topicId: discussionState.activeTopic?.id ?? `topic-${activeBoard}`
-      }
-    );
+
+    toolJobActions.startJob(`desk:${activeBoard}`);
+    discussionActions.addMessage("user", trimmed, {
+      boardId: activeBoard,
+      topicId: discussionState.activeTopic?.id ?? `topic-${activeBoard}`
+    });
+    discussionActions.addMessage("assistant", assistantReply.text, {
+      boardId: activeBoard,
+      topicId: discussionState.activeTopic?.id ?? `topic-${activeBoard}`
+    });
     toolJobActions.completeJob(toolRun.summary);
     setDraftMessage("");
   };
@@ -283,12 +361,13 @@ export function useWorkspaceController() {
       boardId: activeBoard,
       topicId: discussionState.activeTopic?.id ?? `topic-${activeBoard}`
     });
-    toolJobActions.completeJob("Attachment linked into the desk thread.");
+    toolJobActions.completeJob("Attachment linked into the active board thread.");
   };
 
   return {
     workspace,
     brief,
+    analysis: projectState.analysis ?? analysis,
     currentProfile: activeProfile ?? currentProfile,
     profileState,
     workspaceUi,
@@ -297,14 +376,17 @@ export function useWorkspaceController() {
     discussionState,
     toolJobState,
     linkedMessageCount,
-    attachment,
     presentationView,
+    boardInstances,
+    focusedBoard,
+    retrievalContext,
     scopedMessages,
     scopedAttachments,
     quickActions,
     followUpActions,
     draftMessage,
     activateBoard,
+    activateCustomBoard,
     selectTool,
     changeMode,
     selectDirection,
@@ -312,6 +394,7 @@ export function useWorkspaceController() {
     setDraftMessage,
     sendMessage,
     uploadAttachment,
+    addCustomBoard,
     selectProfile: (profileId: string) => {
       profileActions.setActiveProfileId(profileId);
       workspaceUiActions.setDrawerOpen(false);
@@ -319,6 +402,12 @@ export function useWorkspaceController() {
     toggleDrawer: () => workspaceUiActions.setDrawerOpen(!workspaceUi.drawerOpen),
     closeDrawer: () => workspaceUiActions.setDrawerOpen(false),
     focusBoard: (boardId: string | null) => workspaceUiActions.setFocusedBoardId(boardId),
-    closeFocusView: () => workspaceUiActions.setFocusedBoardId(null)
+    closeFocusView: () => workspaceUiActions.setFocusedBoardId(null),
+    toggleAddBoardMenu: () => workspaceUiActions.setShowAddBoardMenu(!workspaceUi.showAddBoardMenu),
+    zoomIn: () => workspaceUiActions.setViewport(zoomViewport(workspaceUi.viewport, 0.08)),
+    zoomOut: () => workspaceUiActions.setViewport(zoomViewport(workspaceUi.viewport, -0.08)),
+    resetView: () => workspaceUiActions.setViewport(resetViewport()),
+    panBoardField: (deltaX: number, deltaY: number) =>
+      workspaceUiActions.setViewport(panViewport(workspaceUi.viewport, deltaX, deltaY))
   };
 }

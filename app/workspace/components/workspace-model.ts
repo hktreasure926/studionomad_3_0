@@ -8,10 +8,15 @@ import type {
   DemoReferenceCluster
 } from "../../../lib/demo";
 import type {
+  BoardInstance,
+  BoardLayout,
+  CustomBoard,
+  CustomBoardKind,
   DirectionCard,
   DiscussionAttachment,
   DiscussionMessage,
   DiscussionRole,
+  ProjectAnalysis,
   ProjectBriefInput,
   ReferenceAsset,
   ReferenceCluster,
@@ -40,6 +45,16 @@ export function mapBriefToProjectBriefInput(brief: DemoBrief): ProjectBriefInput
     summary: brief.summary,
     keywords: [...brief.styleKeywords],
     notes: [...brief.designPriorities]
+  };
+}
+
+export function mapBriefToAnalysis(brief: DemoBrief): ProjectAnalysis {
+  return {
+    summary: brief.interpretation.summary,
+    tensions: [...brief.interpretation.tensions],
+    tradeoffs: [...brief.interpretation.tradeoffs],
+    safeObservations: [...brief.interpretation.safeObservations],
+    boldObservations: [...brief.interpretation.boldObservations]
   };
 }
 
@@ -88,7 +103,7 @@ export function mapDirectionsToCards(
 
 const seededBoardAssignments: WorkspaceBoardKey[] = [
   "directions",
-  "profile",
+  "analysis",
   "references",
   "directions"
 ];
@@ -130,5 +145,94 @@ export function mapDemoProfile(profile: DemoProfile): StudioProfile {
       status: "seed",
       createdAt: new Date().toISOString()
     }
+  };
+}
+
+export function defaultBoardLayouts(): Record<WorkspaceBoardKey, BoardLayout> {
+  return {
+    brief: { x: 0, y: 0, width: 560, height: 320 },
+    analysis: { x: 610, y: 0, width: 360, height: 340 },
+    references: { x: 0, y: 380, width: 720, height: 430 },
+    directions: { x: 780, y: 380, width: 760, height: 520 }
+  };
+}
+
+export function createBoardInstances(
+  boardLayout: Record<string, BoardLayout>,
+  customBoards: CustomBoard[]
+): BoardInstance[] {
+  const defaultLayouts = defaultBoardLayouts();
+  const defaultInstances: BoardInstance[] = (
+    Object.entries(defaultLayouts) as Array<[WorkspaceBoardKey, BoardLayout]>
+  ).map(([key, fallbackLayout]) => ({
+    id: key,
+    kind: key,
+    title: `${key.charAt(0).toUpperCase()}${key.slice(1)} Board`,
+    isDefault: true,
+    linkedBoardId: key,
+    layout: boardLayout[key] ?? fallbackLayout
+  }));
+
+  const customInstances: BoardInstance[] = customBoards.map((board) => ({
+    id: board.id,
+    kind: board.kind,
+    title: board.title,
+    isDefault: false,
+    linkedBoardId: board.linkedBoardId,
+    layout: boardLayout[board.id] ?? nextCustomBoardLayout(customBoards.indexOf(board))
+  }));
+
+  return [...defaultInstances, ...customInstances];
+}
+
+export function nextCustomBoardLayout(index: number): BoardLayout {
+  const row = Math.floor(index / 2);
+  const column = index % 2;
+
+  return {
+    x: column === 0 ? 0 : 780,
+    y: 950 + row * 320,
+    width: column === 0 ? 560 : 520,
+    height: 260
+  };
+}
+
+export function createCustomBoard(
+  kind: CustomBoardKind,
+  sequence: number,
+  linkedBoardId: WorkspaceBoardKey,
+  selectedDirectionTitle?: string
+): CustomBoard {
+  const titleByKind: Record<CustomBoardKind, string> = {
+    "custom-note": `Mood direction ${sequence}`,
+    "extra-reference": `Reference set ${sequence}`,
+    "client-comment": `Client comments ${sequence}`,
+    sketch: `Sketch board ${sequence}`
+  };
+
+  const summaryByKind: Record<CustomBoardKind, string> = {
+    "custom-note":
+      selectedDirectionTitle
+        ? `${selectedDirectionTitle} translated into a tighter mood-led talking point.`
+        : "A mood direction board that captures atmosphere cues and presentation language.",
+    "extra-reference": "Additional references grouped outside the default reference board.",
+    "client-comment": "A lightweight holding board for client remarks and decision feedback.",
+    sketch: "A placeholder board for sketch directions and visual callouts."
+  };
+
+  const bulletByKind: Record<CustomBoardKind, string[]> = {
+    "custom-note": ["Atmosphere cue", "Material cue", "Narrative cue"],
+    "extra-reference": ["Reference cluster", "Mood signal", "Material note"],
+    "client-comment": ["Must keep", "Client concern", "Open question"],
+    sketch: ["Sketch placeholder", "Visual note", "Follow-up task"]
+  };
+
+  return {
+    id: `${kind}-${sequence}`,
+    kind,
+    title: titleByKind[kind],
+    summary: summaryByKind[kind],
+    bullets: bulletByKind[kind],
+    linkedBoardId
   };
 }

@@ -31,6 +31,9 @@ export type DemoBrief = {
     summary: string;
     priorities: string[];
     tensions: string[];
+    tradeoffs: string[];
+    safeObservations: string[];
+    boldObservations: string[];
   };
 };
 
@@ -164,6 +167,18 @@ const brief: DemoBrief = {
       "Atmosphere without resort imagery",
       "Identity without spectacle",
       "Clarity without over-formality"
+    ],
+    tradeoffs: [
+      "A calmer scheme is easier to approve but can lose some studio signature.",
+      "A more expressive veil increases identity but raises detailing risk."
+    ],
+    safeObservations: [
+      "Keep the material palette grounded in sandstone and muted steel.",
+      "Lead with passive comfort before stylistic language."
+    ],
+    boldObservations: [
+      "Porosity can become a distinct brand gesture if it stays climate-led.",
+      "Filtered light can carry personality without tipping into resort aesthetics."
     ]
   }
 };
@@ -335,11 +350,18 @@ export function createDemoWorkspaceModel(): DemoWorkspaceModel {
     directions,
     discussion: {
       activeTopic: "Direction Board",
-      quickActions: ["Interpret brief", "Cluster references", "Compare options", "Prepare presentation"],
+      quickActions: [
+        "Summarize Brief",
+        "Cluster References",
+        "Frame 3 Directions",
+        "Compare Options",
+        "Make Client-Ready",
+        "Pull from Studio Profile",
+        "Turn into Mood Direction"
+      ],
       messages: discussionMessages,
       attachment
     },
     presentation
   };
 }
-

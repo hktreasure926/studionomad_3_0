@@ -7,8 +7,8 @@ describe("discussion service", () => {
   it("returns board-specific quick actions", () => {
     const service = createDiscussionService(createDemoWorkspaceModel());
 
-    expect(service.getQuickActions("references")).toContain("Cluster references");
-    expect(service.getQuickActions("brief")).toContain("Interpret brief");
+    expect(service.getQuickActions("references")).toContain("Cluster References");
+    expect(service.getQuickActions("brief")).toContain("Summarize Brief");
   });
 
   it("builds a directions reply that carries the selected direction into presentation mode", () => {

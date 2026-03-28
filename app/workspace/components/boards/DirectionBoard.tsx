@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import type { DirectionCard } from "../../../../lib/types";
 
 type DirectionBoardProps = {
@@ -9,6 +11,7 @@ type DirectionBoardProps = {
   onActivate: () => void;
   onSelectDirection: (directionId: string) => void;
   onFocus: () => void;
+  style?: CSSProperties;
 };
 
 export default function DirectionBoard({
@@ -19,12 +22,14 @@ export default function DirectionBoard({
   isActive,
   onActivate,
   onSelectDirection,
-  onFocus
+  onFocus,
+  style
 }: DirectionBoardProps) {
   return (
     <article
       className={`boardCard directionBoard ${isActive ? "boardCardActive" : ""}`}
       onClick={onActivate}
+      style={style}
     >
       <div className="boardMeta">Direction Board</div>
       <button type="button" className="boardFocusButton" onClick={(event) => {

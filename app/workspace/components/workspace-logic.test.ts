@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   canEnterPresentation,
+  clampViewport,
   formatBoardTopic,
   getScopedDiscussionMessages,
   mapToolToBoard,
+  panViewport,
+  resetViewport,
   resolveQuickActionBoard
 } from "./workspace-logic";
 
@@ -24,8 +27,8 @@ describe("workspace logic", () => {
   });
 
   it("routes quick actions to the intended boards", () => {
-    expect(resolveQuickActionBoard("Cluster references")).toBe("references");
-    expect(resolveQuickActionBoard("Interpret brief")).toBe("brief");
+    expect(resolveQuickActionBoard("Cluster References")).toBe("references");
+    expect(resolveQuickActionBoard("Summarize Brief")).toBe("analysis");
   });
 
   it("scopes discussion messages to the active board", () => {
@@ -49,5 +52,41 @@ describe("workspace logic", () => {
     ];
 
     expect(getScopedDiscussionMessages(messages, "references")).toEqual([messages[0]]);
+  });
+
+  it("clamps and resets viewport values", () => {
+    expect(
+      clampViewport({
+        zoom: 3,
+        panX: 900,
+        panY: -900
+      })
+    ).toEqual({
+      zoom: 1.24,
+      panX: 220,
+      panY: -160
+    });
+
+    expect(
+      panViewport(
+        {
+          zoom: 1,
+          panX: 0,
+          panY: 0
+        },
+        60,
+        -20
+      )
+    ).toEqual({
+      zoom: 1,
+      panX: 60,
+      panY: -20
+    });
+
+    expect(resetViewport()).toEqual({
+      zoom: 1,
+      panX: 0,
+      panY: 0
+    });
   });
 });

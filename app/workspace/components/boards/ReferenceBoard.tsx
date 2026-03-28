@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
 import type { ReferenceAsset } from "../../../../lib/types";
 
@@ -7,18 +8,21 @@ type ReferenceBoardProps = {
   isActive: boolean;
   onActivate: () => void;
   onFocus: () => void;
+  style?: CSSProperties;
 };
 
 export default function ReferenceBoard({
   references,
   isActive,
   onActivate,
-  onFocus
+  onFocus,
+  style
 }: ReferenceBoardProps) {
   return (
     <article
       className={`boardCard referenceBoard ${isActive ? "boardCardActive" : ""}`}
       onClick={onActivate}
+      style={style}
     >
       <div className="boardMeta">Reference Clusters</div>
       <button type="button" className="boardFocusButton" onClick={(event) => {

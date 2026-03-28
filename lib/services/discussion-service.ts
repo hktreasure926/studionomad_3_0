@@ -36,27 +36,24 @@ export type DiscussionService = {
 };
 
 const quickActionsByBoard: Record<WorkspaceBoardKey, string[]> = {
-  profile: ["Interpret brief", "Compare options"],
-  brief: ["Interpret brief", "Prepare presentation"],
-  references: ["Cluster references", "Compare options"],
-  directions: ["Compare options", "Prepare presentation"],
-  discussion: ["Compare options", "Prepare presentation"]
+  brief: ["Summarize Brief", "Pull from Studio Profile"],
+  analysis: ["Summarize Brief", "Turn into Mood Direction"],
+  references: ["Cluster References", "Frame 3 Directions"],
+  directions: ["Compare Options", "Make Client-Ready"]
 };
 
 const followUpActionsByBoard: Record<WorkspaceBoardKey, string[]> = {
-  profile: ["Tighten profile guardrails", "Highlight material cues", "Summarize studio tone"],
   brief: ["Clarify the brief tension", "List approval risks", "Reframe the brief for the client"],
+  analysis: ["Tighten the analysis", "Pull more studio cues", "Turn this into a mood direction"],
   references: ["Group by atmosphere", "Flag weak references", "Translate references into direction cues"],
-  directions: ["Compare tradeoffs", "Stress test the lead option", "Prepare decision summary"],
-  discussion: ["Summarize thread", "Extract next steps", "Prepare presentation summary"]
+  directions: ["Compare tradeoffs", "Stress test the lead option", "Prepare decision summary"]
 };
 
 const boardReplyLead: Record<WorkspaceBoardKey, string> = {
-  profile: "The profile should stay calm, tactile, and buildable.",
   brief: "The brief still points to climate response, restraint, and easy stakeholder alignment.",
+  analysis: "The analysis board should turn the brief into explicit tensions, trade-offs, and decision language.",
   references: "The strongest references are the ones that reinforce climate logic instead of visual noise.",
-  directions: "The direction board should keep decision-making legible without flattening the studio voice.",
-  discussion: "The desk can turn this thread into a cleaner next step for the workspace."
+  directions: "The direction board should keep decision-making legible without flattening the studio voice."
 };
 
 export function createDiscussionService(workspace: DemoWorkspaceModel): DiscussionService {
@@ -64,7 +61,7 @@ export function createDiscussionService(workspace: DemoWorkspaceModel): Discussi
     boardId: WorkspaceBoardKey,
     selectedDirectionTitle?: string
   ) => {
-    const defaults = followUpActionsByBoard[boardId] ?? followUpActionsByBoard.discussion;
+    const defaults = followUpActionsByBoard[boardId] ?? followUpActionsByBoard.directions;
 
     if (boardId === "directions" && selectedDirectionTitle) {
       return [

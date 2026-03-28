@@ -1,4 +1,5 @@
 import type { DirectionCard, DirectionComparison } from "./directions";
+import type { CustomBoardKind, WorkspaceBoardKey } from "./workspace";
 
 export type ProjectLifecycleState =
   | "empty"
@@ -35,14 +36,32 @@ export type ReferenceCluster = {
 
 export type ProjectPresentationMode = "internal-review" | "client-ready";
 
+export type ProjectAnalysis = {
+  summary: string;
+  tensions: string[];
+  tradeoffs: string[];
+  safeObservations: string[];
+  boldObservations: string[];
+};
+
+export type CustomBoard = {
+  id: string;
+  kind: CustomBoardKind;
+  title: string;
+  summary: string;
+  bullets: string[];
+  linkedBoardId: WorkspaceBoardKey;
+};
+
 export type ProjectState = {
   lifecycle: ProjectLifecycleState;
   brief: ProjectBriefInput | null;
+  analysis: ProjectAnalysis | null;
   references: ReferenceAsset[];
   referenceClusters: ReferenceCluster[];
   directions: DirectionCard[];
   comparison: DirectionComparison | null;
   selectedDirectionId: string | null;
   presentationMode: ProjectPresentationMode;
+  customBoards: CustomBoard[];
 };
-

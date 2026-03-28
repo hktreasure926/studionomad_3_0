@@ -3,8 +3,10 @@
 import { useCallback, useMemo, useState } from "react";
 
 import type {
+  CustomBoard,
   DirectionCard,
   DirectionComparison,
+  ProjectAnalysis,
   ProjectBriefInput,
   ProjectLifecycleState,
   ProjectPresentationMode,
@@ -16,12 +18,14 @@ import type {
 const defaultProjectState: ProjectState = {
   lifecycle: "empty",
   brief: null,
+  analysis: null,
   references: [],
   referenceClusters: [],
   directions: [],
   comparison: null,
   selectedDirectionId: null,
-  presentationMode: "internal-review"
+  presentationMode: "internal-review",
+  customBoards: []
 };
 
 function nextLifecycleFromProjectState(state: ProjectState): ProjectLifecycleState {
@@ -35,6 +39,10 @@ function nextLifecycleFromProjectState(state: ProjectState): ProjectLifecycleSta
 
   if (state.referenceClusters.length > 0) {
     return "references-clustered";
+  }
+
+  if (state.analysis) {
+    return "brief-interpreted";
   }
 
   if (state.brief) {
@@ -56,13 +64,15 @@ function buildProjectState(partial?: Partial<ProjectState>): ProjectState {
     ...defaultProjectState,
     ...partial,
     brief: partial?.brief ?? null,
+    analysis: partial?.analysis ?? null,
     references: partial?.references ?? [],
     referenceClusters: partial?.referenceClusters ?? [],
     directions,
     comparison: partial?.comparison ?? null,
     selectedDirectionId: sanitizedSelectedDirectionId,
     presentationMode: partial?.presentationMode ?? "internal-review",
-    lifecycle: partial?.lifecycle ?? defaultProjectState.lifecycle
+    lifecycle: partial?.lifecycle ?? defaultProjectState.lifecycle,
+    customBoards: partial?.customBoards ?? []
   };
 
   return {
@@ -88,6 +98,15 @@ export function useProjectState(initialState?: Partial<ProjectState>) {
       buildProjectState({
         ...current,
         references
+      })
+    );
+  }, []);
+
+  const setAnalysis = useCallback((analysis: ProjectAnalysis | null) => {
+    setState((current) =>
+      buildProjectState({
+        ...current,
+        analysis
       })
     );
   }, []);
@@ -140,6 +159,15 @@ export function useProjectState(initialState?: Partial<ProjectState>) {
     );
   }, []);
 
+  const addCustomBoard = useCallback((customBoard: CustomBoard) => {
+    setState((current) =>
+      buildProjectState({
+        ...current,
+        customBoards: [...current.customBoards, customBoard]
+      })
+    );
+  }, []);
+
   const resetProjectState = useCallback(() => {
     setState(defaultProjectState);
   }, []);
@@ -152,16 +180,20 @@ export function useProjectState(initialState?: Partial<ProjectState>) {
   const actions = useMemo(
     () => ({
       setBrief,
+      setAnalysis,
       setReferences,
       setReferenceClusters,
       setDirections,
       setComparison,
       setSelectedDirectionId,
       setPresentationMode,
+      addCustomBoard,
       resetProjectState
     }),
     [
+      addCustomBoard,
       resetProjectState,
+      setAnalysis,
       setBrief,
       setComparison,
       setDirections,

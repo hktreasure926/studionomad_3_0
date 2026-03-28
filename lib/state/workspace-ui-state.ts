@@ -3,6 +3,8 @@
 import { useCallback, useMemo, useState } from "react";
 
 import type {
+  BoardLayout,
+  BoardViewport,
   ToolRailSelection,
   WorkspaceBoardKey,
   WorkspaceMode,
@@ -10,25 +12,30 @@ import type {
   WorkspaceViewMode
 } from "../types";
 
+const defaultViewport: BoardViewport = {
+  zoom: 1,
+  panX: 0,
+  panY: 0
+};
+
 const defaultWorkspaceUiState: WorkspaceUiState = {
   activeMode: "working",
   viewMode: "working",
-  activeBoard: "directions",
+  activeBoard: "brief",
   focusedBoardId: null,
   drawerOpen: true,
-  toolRailSelection: "layout"
+  toolRailSelection: "layout",
+  viewport: defaultViewport,
+  boardLayout: {},
+  showAddBoardMenu: false
 };
 
 const boardByMode: Record<WorkspaceMode, WorkspaceBoardKey> = {
-  profile: "profile",
-  project: "brief",
-  working: "directions",
+  working: "brief",
   presentation: "directions"
 };
 
 const viewByMode: Record<WorkspaceMode, WorkspaceViewMode> = {
-  profile: "working",
-  project: "working",
   working: "working",
   presentation: "presentation"
 };
@@ -41,7 +48,10 @@ function buildWorkspaceUiState(initialState?: Partial<WorkspaceUiState>): Worksp
     ...initialState,
     activeMode,
     viewMode: viewByMode[activeMode],
-    activeBoard: boardByMode[activeMode]
+    activeBoard: initialState?.activeBoard ?? boardByMode[activeMode],
+    viewport: initialState?.viewport ?? defaultViewport,
+    boardLayout: initialState?.boardLayout ?? {},
+    showAddBoardMenu: initialState?.showAddBoardMenu ?? false
   };
 }
 
@@ -78,6 +88,30 @@ export function useWorkspaceUiState(initialState?: Partial<WorkspaceUiState>) {
     }));
   }, []);
 
+  const setViewport = useCallback((viewport: BoardViewport) => {
+    setState((current) => ({
+      ...current,
+      viewport
+    }));
+  }, []);
+
+  const setBoardLayout = useCallback((boardId: string, layout: BoardLayout) => {
+    setState((current) => ({
+      ...current,
+      boardLayout: {
+        ...current.boardLayout,
+        [boardId]: layout
+      }
+    }));
+  }, []);
+
+  const setShowAddBoardMenu = useCallback((showAddBoardMenu: boolean) => {
+    setState((current) => ({
+      ...current,
+      showAddBoardMenu
+    }));
+  }, []);
+
   const setToolRailSelection = useCallback((toolRailSelection: ToolRailSelection) => {
     setState((current) => ({
       ...current,
@@ -96,9 +130,22 @@ export function useWorkspaceUiState(initialState?: Partial<WorkspaceUiState>) {
       setFocusedBoardId,
       setDrawerOpen,
       setToolRailSelection,
+      setViewport,
+      setBoardLayout,
+      setShowAddBoardMenu,
       resetWorkspaceUi
     }),
-    [resetWorkspaceUi, setActiveBoard, setActiveMode, setDrawerOpen, setFocusedBoardId, setToolRailSelection]
+    [
+      resetWorkspaceUi,
+      setActiveBoard,
+      setActiveMode,
+      setBoardLayout,
+      setDrawerOpen,
+      setFocusedBoardId,
+      setShowAddBoardMenu,
+      setToolRailSelection,
+      setViewport
+    ]
   );
 
   return [state, actions] as const;
